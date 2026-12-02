@@ -196,3 +196,77 @@ export interface ErrorResponse {
   path: string
   fieldErrors?: Record<string, string>
 }
+
+// --- Recurring buys (auto-invest) ---
+
+export type RecurringFrequency = 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY'
+export type RecurringStatus = 'ACTIVE' | 'PAUSED' | 'CANCELLED'
+
+export interface CreateRecurringBuyRequest {
+  from: string
+  to: string
+  amount: number
+  frequency: RecurringFrequency
+}
+
+export interface RecurringBuyResponse {
+  id: number
+  from: string
+  to: string
+  amount: number
+  frequency: RecurringFrequency
+  status: RecurringStatus
+  createdAt: string
+  /** null once cancelled */
+  nextRunAt: string | null
+  lastRunAt: string | null
+  executions: number
+  totalSpent: number
+  totalReceived: number
+  /** Units of `to` per 1 `from`, averaged over every buy */
+  averageRate: number | null
+  /** Why the last scheduled run was skipped (e.g. insufficient funds) */
+  lastError: string | null
+}
+
+// --- Portfolio analytics ---
+
+export interface PerformancePosition {
+  asset: string
+  amount: number
+  costBasis: number
+  /** USD paid per unit on average */
+  averageCost: number | null
+  value: number
+  pnl: number
+  pnlPercent: number | null
+}
+
+/** All values in USD. Cost basis uses the average-cost method. */
+export interface PerformanceResponse {
+  totalValue: number
+  netDeposits: number
+  pnl: number
+  pnlPercent: number | null
+  realizedPnl: number
+  unrealizedPnl: number
+  cash: number
+  positions: PerformancePosition[]
+  /** Today's holdings valued at each day's close, oldest first (today at live prices) */
+  history: { date: string; value: number }[]
+}
+
+export interface LeaderboardEntry {
+  rank: number
+  name: string
+  totalValue: number
+  returnPercent: number
+  topAsset: string | null
+  you: boolean
+}
+
+export interface LeaderboardResponse {
+  traders: number
+  top: LeaderboardEntry[]
+  you: LeaderboardEntry | null
+}

@@ -5,6 +5,7 @@ import { DashboardPage } from './pages/DashboardPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { MarketsPage } from './pages/MarketsPage'
 import { OrdersPage } from './pages/OrdersPage'
+import { PortfolioPage } from './pages/PortfolioPage'
 import { ToolsPage } from './pages/ToolsPage'
 import { TradePage } from './pages/TradePage'
 import { LandingPage } from './pages/LandingPage'
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <DashboardPage /> },
+          { path: '/portfolio', element: <PortfolioPage /> },
           { path: '/markets', element: <MarketsPage /> },
           { path: '/trade', element: <TradePage /> },
           { path: '/orders', element: <OrdersPage /> },

@@ -6,14 +6,18 @@ import type {
   ConversionResponse,
   ConvertRequest,
   CreateAlertRequest,
+  CreateRecurringBuyRequest,
   CryptoPricesResponse,
+  LeaderboardResponse,
   LoginRequest,
   OrderResponse,
   PageResponse,
+  PerformanceResponse,
   PlaceOrderRequest,
   QuoteResponse,
   RateHistoryResponse,
   RatesResponse,
+  RecurringBuyResponse,
   RegisterRequest,
   TransactionResponse,
   UserResponse,
@@ -52,6 +56,14 @@ export const api = {
   createAlert: (body: CreateAlertRequest) => request<AlertResponse>('POST', '/api/alerts', body),
   cancelAlert: (id: number) => request<AlertResponse>('POST', `/api/alerts/${id}/cancel`),
   markAlertsSeen: () => request<void>('POST', '/api/alerts/mark-seen'),
+
+  recurringBuys: () => request<RecurringBuyResponse[]>('GET', '/api/recurring-buys'),
+  createRecurringBuy: (body: CreateRecurringBuyRequest) => request<RecurringBuyResponse>('POST', '/api/recurring-buys', body),
+  recurringBuyAction: (id: number, action: 'pause' | 'resume' | 'cancel') =>
+    request<RecurringBuyResponse>('POST', `/api/recurring-buys/${id}/${action}`),
+
+  performance: (days: number) => request<PerformanceResponse>('GET', `/api/portfolio/performance?${qs({ days })}`),
+  leaderboard: () => request<LeaderboardResponse>('GET', '/api/portfolio/leaderboard'),
 }
 
 /** Query keys shared across pages so caches stay consistent after mutations. */
@@ -66,4 +78,8 @@ export const queryKeys = {
   cryptoHistory: (symbol: string, days: number) => ['crypto-history', symbol, days] as const,
   orders: ['orders'] as const,
   alerts: ['alerts'] as const,
+  recurringBuys: ['recurring-buys'] as const,
+  performance: ['performance'] as const,
+  performanceDays: (days: number) => ['performance', days] as const,
+  leaderboard: ['leaderboard'] as const,
 }

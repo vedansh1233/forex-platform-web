@@ -11,6 +11,10 @@ interface RateChartProps {
   /** e.g. "EUR/USD": used in the accessible label and table caption */
   pair: string
   height?: number
+  /** How values are written on the axis, tooltip and table (default: as an FX rate) */
+  formatValue?: (value: number) => string
+  /** What the values are, for screen readers (default: "rate") */
+  valueName?: string
 }
 
 const PADDING = { top: 16, right: 64, bottom: 28, left: 8 }
@@ -33,7 +37,7 @@ function niceTicks(min: number, max: number, count = 4): number[] {
  * end dot with the latest value, and a crosshair tooltip (pointer or arrow keys).
  * Values are also available to screen readers as a table.
  */
-export function RateChart({ points, pair, height = 260 }: RateChartProps) {
+export function RateChart({ points, pair, height = 260, formatValue = formatRate, valueName = 'rate' }: RateChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [active, setActive] = useState<number | null>(null)
@@ -102,7 +106,7 @@ export function RateChart({ points, pair, height = 260 }: RateChartProps) {
           width={width}
           height={height}
           role="img"
-          aria-label={`${pair} rate chart, ${points.length} days. Use left and right arrow keys to inspect values.`}
+          aria-label={`${pair} ${valueName} chart, ${points.length} days. Use left and right arrow keys to inspect values.`}
           aria-describedby={tableId}
           tabIndex={0}
           onKeyDown={handleKey}
@@ -126,7 +130,7 @@ export function RateChart({ points, pair, height = 260 }: RateChartProps) {
                 dominantBaseline="middle"
                 className="fill-ink-400 font-mono text-[11px]"
               >
-                {formatRate(tick)}
+                {formatValue(tick)}
               </text>
             </g>
           ))}
@@ -208,24 +212,24 @@ export function RateChart({ points, pair, height = 260 }: RateChartProps) {
           }}
         >
           <div className="text-ink-400">{formatLongDay(activePoint.date)}</div>
-          <div className="mt-0.5 font-mono text-sm font-semibold text-ink-100">{formatRate(activePoint.rate)}</div>
+          <div className="mt-0.5 font-mono text-sm font-semibold text-ink-100">{formatValue(activePoint.rate)}</div>
         </div>
       )}
 
       {/* Same data for screen readers */}
       <table id={tableId} className="sr-only">
-        <caption>{pair} daily rates</caption>
+        <caption>{pair} daily {valueName}</caption>
         <thead>
           <tr>
             <th scope="col">Date</th>
-            <th scope="col">Rate</th>
+            <th scope="col">{valueName}</th>
           </tr>
         </thead>
         <tbody>
           {points.map((p) => (
             <tr key={p.date}>
               <td>{formatLongDay(p.date)}</td>
-              <td>{formatRate(p.rate)}</td>
+              <td>{formatValue(p.rate)}</td>
             </tr>
           ))}
         </tbody>
